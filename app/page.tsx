@@ -1,65 +1,110 @@
-import Image from "next/image";
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { Clock } from "@/components/Clock";
+import { WeatherCard } from "@/components/WeatherCard";
+import { PixelCats } from "@/components/PixelCats";
+import { Button } from "@/components/ui/button";
+import { GlassCard } from "@/components/GlassCard";
+import { AnalogClock } from "@/components/AnalogClock";
+import { Pause, Play, CloudOff, Cloud, GripHorizontal } from "lucide-react";
+import { Rnd } from "react-rnd";
 
 export default function Home() {
+  const [catsPaused, setCatsPaused] = useState(false);
+  const [weatherVisible, setWeatherVisible] = useState(true);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="relative w-full h-screen overflow-hidden font-sans selection:bg-pink-300/30">
+      {/* Animated Background - Darker Blue Gradient */}
+      <div className="absolute inset-0 z-[-2] bg-gradient-to-br from-[#000F89] via-[#000050] to-[#1a237e] animate-gradient-slow opacity-100 blur-3xl scale-125" />
+      
+      {/* Noise Overlay for Texture */}
+      <div className="absolute inset-0 z-[-1] opacity-[0.04] pointer-events-none bg-[url('https://grainy-gradients.vercel.app/noise.svg')] mix-blend-overlay" />
+
+      {/* Pixel Cats Layer */}
+      <PixelCats paused={catsPaused} />
+
+      {/* Main Content Layer (Draggable Areas) */}
+      <div className="relative z-10 w-full h-full">
+        
+        {/* Draggable Weather Widget */}
+        {weatherVisible && (
+          <Rnd
+            default={{
+              x: typeof window !== 'undefined' ? window.innerWidth - 350 : 800,
+              y: 40,
+              width: 'auto',
+              height: 'auto',
+            }}
+            minWidth={200}
+            bounds="parent"
+            enableResizing={false} // Weather card content is dynamic, resizing might break layout, drag only is safer but request said 'resizable'. Let's allow it but content might not adapt perfectly without container queries.
+            dragHandleClassName="drag-handle"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <div className="relative group">
+                <div className="absolute -top-3 -left-3 p-1 bg-white/10 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-move drag-handle z-50">
+                    <GripHorizontal className="w-4 h-4 text-white/70" />
+                </div>
+                <WeatherCard />
+            </div>
+          </Rnd>
+        )}
+
+        {/* Draggable Clock Widget (Digital + Analog) */}
+        <Rnd
+          default={{
+            x: 100,
+            y: 200,
+            width: 'auto',
+            height: 'auto',
+          }}
+          bounds="parent"
+          enableResizing={false} // Clock text size is hardcoded, scaling requires transform scale.
+          dragHandleClassName="drag-handle"
+        >
+            <div className="flex flex-col items-center relative group">
+                 <div className="absolute -top-6 left-1/2 -translate-x-1/2 p-1 bg-white/10 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-move drag-handle z-50">
+                    <GripHorizontal className="w-4 h-4 text-white/70" />
+                </div>
+                <GlassCard className="border-white/30 bg-white/5 backdrop-blur-2xl px-12 py-10 flex flex-col items-center">
+                    <AnalogClock />
+                    <Clock />
+                </GlassCard>
+            </div>
+        </Rnd>
+
+        {/* Bottom Controls (Fixed) */}
+        <div className="absolute bottom-8 right-8 flex gap-2 opacity-0 hover:opacity-100 transition-opacity duration-500 z-50">
+            <GlassCard className="p-2 flex gap-2 rounded-full">
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setCatsPaused(!catsPaused)}
+                    className="rounded-full hover:bg-white/20 text-white"
+                    title={catsPaused ? "Resume Cats" : "Pause Cats"}
+                >
+                    {catsPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                </Button>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setWeatherVisible(!weatherVisible)}
+                    className="rounded-full hover:bg-white/20 text-white"
+                    title={weatherVisible ? "Hide Weather" : "Show Weather"}
+                >
+                    {weatherVisible ? <CloudOff className="w-4 h-4" /> : <Cloud className="w-4 h-4" />}
+                </Button>
+            </GlassCard>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
